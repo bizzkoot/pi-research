@@ -5,11 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.7.27] - 2026-12-06
 
 ### Changed
 
 - **Host prompt footprint reduced by ~500 tokens per session.** The knowledge-store workflow was injected three times (the KNOWLEDGE SEARCH block in the `research` section, six `promptGuidelines` on `research_knowledge_search` folded into the host `rules` section, and the tool description). The per-tool guidelines were duplicates with a different vocabulary than the tool returns, so they are removed and the block now states the real `answer_status` values (`yes`/`maybe`/`no`) as the single authoritative copy. A contract test pins the absence so the duplicate cannot creep back. The `research` section template was compressed (header, not-web-research list, multiple-calls rules) with every rule and both examples preserved; the strip regex and all pinned gate strings are unchanged.
+- **pi 1.8.0 support.** The tested ceiling moves from 1.7.0 to 1.8.0 and the `@earendil-works/*` devDependencies move to `^1.8.0` (the peer range `>=0.99.0 <2` is unchanged). None of 1.8.0's three breaking changes touch this package: `getShellConfig()` is never called here, the only `SessionManager` use is `SessionManager.inMemory()` (not `.open()` without a sessionDir), and no `openrouter-images` API string exists. Pre-1.8 recheck: 1.5.1's `GrepOperations.readFile` removal is not exposed (the confined grep uses the host `createGrepToolDefinition` with no custom `readFile`), and 1.5.2 is TUI session-fork UX only.
+
+### Security
+
+- **The dev-tree advisories are fixed.** `npm audit` reported four advisories (minimatch 7.4.0–11.0.9, cross-spawn 7.0.0–7.1.0) through `eslint` and the bundled pi tooling; npm overrides now pin `minimatch ^11.0.10` and `cross-spawn ^7.1.2`, which satisfy the dependents' ranges and match what pi 1.8.0 shipped itself for GHSA-ghv9-86vm-4v8m. `npm audit` is now 0 on the full tree; the production gate was and remains 0, so consumers were never affected.
+
+### Dependencies
+
+- **LanceDB 0.40.0 → 0.42.1 and apache-arrow 21.1.0 → 21.2.0.** The two pins held each other: 0.41.0's FTS build timed out in the 2026-11-28 probe, and arrow 21.2.0 broke reads **on 0.40.0** (the IPC-footer error), not on 0.42.1. Re-probed: 0.42.1 builds FTS indexes in ~35 ms on 2,000 rows, queries and reads back clean with arrow 21.2.0, opens 0.40.0-written stores with correct hybrid-query ranking, and its peer range `apache-arrow >=15 <22` removes the ERESOLVE conflict that blocked plain `npm install`. No code change was needed: this package never uses the `.search().vector()` chain 0.42.1 renamed. All seven platform bindings and the root dependency are pinned exact per the prepack gate.
+- **Patch bumps:** `poolifier` 6.1.2, `undici` 8.14.1, `vite` 8.4.1.
+- **Deliberately held:** `playwright-core` stays 1.62.1 because camoufox is still 0.5.9 with `playwright-core: "<1.63"` (0.5.10 is beta-only); `typebox` stays 1.3.27 because host pi 1.8.0 still pins it and the extension loader aliases the host copy; `jsdom` stays 30 because 31 declares no Node 25 support.
 
 ## [1.7.26] - 2026-11-28
 
