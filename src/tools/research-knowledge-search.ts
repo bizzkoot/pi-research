@@ -891,14 +891,10 @@ export function createResearchKnowledgeSearchTool(iface?: ConfigInterface): Tool
       'Check this first for a web-research question, before the live `research` tool — ' +
       'it is a local, instant lookup. Go to live research only if it returns a partial or no answer.',
     promptSnippet: 'Search research knowledge store',
-    promptGuidelines: [
-      'Check `research_knowledge_search` first for research tasks, before `research`.',
-      'A bare "research X" request still starts here: check what is known, then go live only if needed.',
-      'If status is "yes" (complete), answer from it; no live research needed.',
-      'If status is "maybe" (partial), use the synthesis and call `research` to fill gaps.',
-      'If status is "no" (empty), call `research` for live investigation.',
-      'Do not call knowledge search and research for the same query in the same turn — wait for the result.',
-    ],
+    // No promptGuidelines: the KNOWLEDGE SEARCH block in
+    // src/prompts/research-tool-usage.md is the single copy of this workflow.
+    // Per-tool guidelines duplicated it with different vocabulary (the block
+    // paraphrased complete/partial/none; the tool returns yes/maybe/no).
     parameters: ResearchKnowledgeSearchParams,
     annotations: KNOWLEDGE_SEARCH_TOOL_ANNOTATIONS,
     namespace: PI_RESEARCH_TOOL_NAMESPACE,

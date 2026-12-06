@@ -1,13 +1,6 @@
 ### RESEARCH TOOL USAGE
 
-**For any web/internet research questions, use the `research` tool.**
-
-**CRITICAL: RESEARCH RUNS THROUGH THE `research` TOOL**
-- Use the `research` tool for internet investigations. Do not replace it with manually coordinated agents — the tool has its own internal research system (a coordinator plus concurrent researchers) that handles all coordination and parallelization.
-- Do NOT try to "parallelize" by spawning subagents around it — the `research` tool already parallelizes internally via its own coordinator and researcher agents.
-- If the user explicitly asks for the research to be done in a separate session, delegate it there; that session runs its own `research` tool. This rule governs *how* research is done (with the tool), not *which session* does it.
-
-The `research` tool (from pi-research extension) is your tool for web/internet research.
+**For any web/internet research questions, use the `research` tool.** It runs its own internal research system (a coordinator plus concurrent researchers), so do not replace it with manually coordinated agents, and do not spawn subagents to "parallelize" it — the tool already parallelizes internally. If the user explicitly asks for research in a separate session, delegate it there; that session runs its own `research` tool.
 
 **KNOWLEDGE SEARCH (a knowledge store is enabled)**
 
@@ -15,10 +8,10 @@ Check the knowledge store first. For a web-research question, call `research_kno
 
 - Workflow:
   1. Call `research_knowledge_search` with the question.
-  2. Act on the returned status:
-     - complete — answer from it; no live research needed.
-     - partial — use what it found, then call `research` to fill the gaps.
-     - none — call the live `research` tool.
+  2. Act on the returned `answer_status`:
+     - "yes" (complete) — answer from it; no live research needed.
+     - "maybe" (partial) — use the synthesis, then call `research` to fill the gaps.
+     - "no" (empty) — call the live `research` tool.
 - A bare "research X" request still starts here: check what is already known, then go live only if the store comes back partial or empty.
 - Don't call `research_knowledge_search` and `research` in the same turn for the same question — wait for the knowledge result before deciding.
 
@@ -34,13 +27,7 @@ Check the knowledge store first. For a web-research question, call `research_kno
 
 #### What is NOT web research (use other tools for these)
 
-The `research` tool retrieves from the internet. Do NOT use it when the answer can be found in local files on this machine:
-
-- Reading files in this project → use other codebase / filesystem / investigation tools
-- Running commands or tests → use other codebase / filesystem / investigation tools
-- Analyzing code in this repository → use other codebase / filesystem / investigation tools
-- Investigating bugs, configuration, architecture, or source code of this project → use other codebase / filesystem / investigation tools
-- Searching for information that should be in the local codebase or your own logs.
+The `research` tool retrieves from the internet. Do NOT use it when the answer is already on this machine: reading files, running commands or tests, analyzing code, configuration, architecture or bugs in this repository, or searching the local codebase or your own logs. Use the codebase/filesystem/investigation tools instead.
 
 ---
 
@@ -68,17 +55,8 @@ The coordinator will plan as many researchers as needed (up to the max). You do 
 
 #### MULTIPLE RESEARCH CALLS
 
-**One Topic, One Call:**
-- Use a **single `research` call** for each topic.
-- Do NOT split a single topic into multiple manual calls — the tool handles its own internal decomposition and parallelization.
-- Do NOT use subagents to make multiple simultaneous calls.
+**One Topic, One Call:** use a **single `research` call** for each topic. The tool handles its own internal decomposition and parallelization, so do not split a single topic into multiple manual calls and do not use subagents to make multiple simultaneous calls. If topics share ANY scope or could inform each other, combine them into a single call — e.g. `research("Python async performance and Rust async performance comparison")`, not separate calls, since the comparison IS the research goal.
 
-**Multiple Topics:**
-- If you need to research multiple unrelated topics of **truly distinct scope**, you may emit multiple `research` calls **simultaneously in a single turn**. Each call gets its own isolated research run with its own coordinator and researchers.
-- **Maximum 4 simultaneous calls** — Do NOT make more than 4 `research` calls in a single turn, even if you have more unrelated topics. Exceeding 4 simultaneous research runs can overload the system and degrade performance. If you have more than 4 truly distinct topics, they can likely be consolidated into fewer calls (group related subtopics, use broader queries, or batch across multiple turns). Treat the machine-wide run cap (next bullet) as the REAL ceiling: it may be lower than 4, and it always wins.
-- **Simultaneous calls are also bounded by the machine-wide run cap (default 3, `PI_RESEARCH_MAX_CONCURRENT_RUNS`).** A call beyond the cap WAITS for a free slot and fails with a capacity error if the wait expires — so do not count on more than 3 running at once, and never rely on the 4-call maximum being available.
-- Example: `research("bananas")` and `research("quantum computing")` in the same turn — these have zero overlap.
-- **Group related topics**: If topics share ANY scope or could inform each other, combine them into a single `research` call. The internal coordinator will decompose them into parallel researcher agents. Do NOT split related sub-topics into separate calls.
-- Example: `research("Python async performance and Rust async performance comparison")` — NOT separate calls for Python and Rust, since the comparison IS the research goal.
+**Multiple Topics:** research multiple unrelated topics of **truly distinct scope** as multiple `research` calls **simultaneously in a single turn**, each with its own isolated run — e.g. `research("bananas")` and `research("quantum computing")`, which have zero overlap. Hard limits: a maximum of **4 simultaneous calls** per turn, and the machine-wide run cap (default 3, `PI_RESEARCH_MAX_CONCURRENT_RUNS`) always wins — a call beyond the cap WAITS for a free slot and fails with a capacity error if the wait expires, so never count on the 4-call maximum being available. With more topics than the cap allows, consolidate into broader queries or batch across turns.
 
 **Do NOT escalate depth just because a topic is broad** — {{ESCALATION_NUDGE}}

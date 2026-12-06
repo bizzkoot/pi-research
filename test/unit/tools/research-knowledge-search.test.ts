@@ -634,15 +634,16 @@ describe('Tool metadata and registration shape', () => {
     expect(tool.description.length).toBeGreaterThan(20);
   });
 
-  it('has prompt guidelines that reference all three tri-state values', async () => {
+  it('ships no promptGuidelines — the research section carries the workflow', async () => {
     const { createResearchKnowledgeSearchTool } =
       await import('../../../src/tools/research-knowledge-search.ts');
     const tool = createResearchKnowledgeSearchTool();
-    expect(tool.promptGuidelines).toBeDefined();
-    const guidelines = tool.promptGuidelines!.join(' ');
-    expect(guidelines).toContain('"yes"');
-    expect(guidelines).toContain('"maybe"');
-    expect(guidelines).toContain('"no"');
+    // The KNOWLEDGE SEARCH block in research-tool-usage.md is the single copy
+    // of the tri-state workflow; per-tool guidelines duplicated it with a
+    // different vocabulary and were removed. Pin the absence so the duplicate
+    // does not creep back into the host rules section.
+    expect(tool.promptGuidelines).toBeUndefined();
+    expect(tool.description).toContain('knowledge');
   });
 
   it('has parameters schema with queries array', async () => {

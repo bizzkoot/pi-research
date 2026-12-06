@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Host prompt footprint reduced by ~500 tokens per session.** The knowledge-store workflow was injected three times (the KNOWLEDGE SEARCH block in the `research` section, six `promptGuidelines` on `research_knowledge_search` folded into the host `rules` section, and the tool description). The per-tool guidelines were duplicates with a different vocabulary than the tool returns, so they are removed and the block now states the real `answer_status` values (`yes`/`maybe`/`no`) as the single authoritative copy. A contract test pins the absence so the duplicate cannot creep back. The `research` section template was compressed (header, not-web-research list, multiple-calls rules) with every rule and both examples preserved; the strip regex and all pinned gate strings are unchanged.
+
 ## [1.7.26] - 2026-11-28
 
 ### Fixed
