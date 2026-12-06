@@ -179,8 +179,18 @@ export const PI_MIN_VERSION: SemverParts = { major: 0, minor: 99, patch: 0 };
  * neither of which this package reads. Every `@earendil-works/*` symbol this package
  * imports still exists in the 1.7.0 declarations, the host still pins `typebox` at
  * `1.3.27`, and all four type-checks (TypeScript 6 and 7, src and tests) pass against it.
+ *
+ * 1.8.0 (verified 2026-12-06 against the installed 1.8.0 host, same day as the
+ * devDependency bump to ^1.8.0): none of the three breaking changes touch this
+ * package. `getShellConfig()` is never called here (the worker pool and thread
+ * workers spawn processes directly); the only `SessionManager` use is
+ * `SessionManager.inMemory(cwd)` in the researcher, not `.open(path)` without a
+ * sessionDir; and no `openrouter-images` API string exists in src or in the
+ * shipped models handling. The host still pins `typebox` at `1.3.27`, every
+ * imported symbol still resolves, and the full suite passed against it: type-check,
+ * eslint, 3513 unit tests, and the integration suites (57 parallel + 103 serial).
  */
-export const PI_TESTED_MAX_VERSION: SemverParts = { major: 1, minor: 7, patch: 0 };
+export const PI_TESTED_MAX_VERSION: SemverParts = { major: 1, minor: 8, patch: 0 };
 
 export type PiCompatibilityLevel = 'ok' | 'unparseable' | 'too-old' | 'untested';
 
