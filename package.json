@@ -128,8 +128,8 @@
   },
   "dependencies": {
     "@kreuzberg/html-to-markdown-node": "^3.7.2",
-    "@lancedb/lancedb": "0.40.0",
-    "apache-arrow": "21.1.0",
+    "@lancedb/lancedb": "0.42.1",
+    "apache-arrow": "21.2.0",
     "bgutils-js": "^4.0.3",
     "camoufox": "0.5.9",
     "esbuild": "^0.28.2",
@@ -149,13 +149,13 @@
   ],
   "optionalDependencies": {
     "@huggingface/transformers": "4.3.2",
-    "@lancedb/lancedb-darwin-arm64": "0.40.0",
-    "@lancedb/lancedb-linux-arm64-gnu": "0.40.0",
-    "@lancedb/lancedb-linux-arm64-musl": "0.40.0",
-    "@lancedb/lancedb-linux-x64-gnu": "0.40.0",
-    "@lancedb/lancedb-linux-x64-musl": "0.40.0",
-    "@lancedb/lancedb-win32-arm64-msvc": "0.40.0",
-    "@lancedb/lancedb-win32-x64-msvc": "0.40.0",
+    "@lancedb/lancedb-darwin-arm64": "0.42.1",
+    "@lancedb/lancedb-linux-arm64-gnu": "0.42.1",
+    "@lancedb/lancedb-linux-arm64-musl": "0.42.1",
+    "@lancedb/lancedb-linux-x64-gnu": "0.42.1",
+    "@lancedb/lancedb-linux-x64-musl": "0.42.1",
+    "@lancedb/lancedb-win32-arm64-msvc": "0.42.1",
+    "@lancedb/lancedb-win32-x64-msvc": "0.42.1",
     "webgpu": "^0.6.0"
   },
   "peerDependencies": {
