@@ -139,7 +139,6 @@
     "pdf-oxide-wasm": "^0.3.77",
     "playwright-core": "1.62.1",
     "poolifier": "^6.1.1",
-    "typebox": ">=1.3.27 <2",
     "undici": "^8.14.0",
     "youtubei.js": "^18.3.0"
   },
@@ -157,6 +156,7 @@
     "@lancedb/lancedb-linux-x64-musl": "0.42.1",
     "@lancedb/lancedb-win32-arm64-msvc": "0.42.1",
     "@lancedb/lancedb-win32-x64-msvc": "0.42.1",
+    "typebox": "1.3.27",
     "webgpu": "^0.6.0"
   },
   "peerDependencies": {
