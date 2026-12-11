@@ -38,6 +38,32 @@ const COMMON = {
 const p = (...segs) => path.join(ROOT, ...segs);
 const { installedRuntimeNames } = require('./bare-imports.cjs');
 
+// Git installs run `npm install --omit=dev`, so the dev-only `typebox` (bundled into
+// the worker output, never a runtime dep) is absent. Fetch it into a temp dir for this build only.
+function ensureBuildOnlyDeps() {
+  try {
+    require.resolve('typebox', { paths: [ROOT] });
+    return null;
+  } catch {}
+  const os = require('os');
+  const { spawnSync } = require('child_process');
+  const version = require(p('package.json')).devDependencies.typebox;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pi-research-build-'));
+  const npm = process.env.npm_execpath;
+  const isNpmJs = npm && path.basename(npm).toLowerCase().includes('npm') && /\.(c?js|mjs)$/i.test(npm);
+  const args = ['install', '--prefix', dir, '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', `typebox@${version}`];
+  const r = isNpmJs
+    ? spawnSync(process.execPath, [npm, ...args], { stdio: 'inherit' })
+    : spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', args, { stdio: 'inherit', shell: process.platform === 'win32' });
+  if (r.status !== 0) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    const reason = r.error ? `: ${r.error.message}` : '';
+    throw new Error(`[build] could not fetch build-only typebox@${version}${reason}`);
+  }
+  COMMON.nodePaths = [path.join(dir, 'node_modules')];
+  return dir;
+}
+
 // The out-of-process WebGPU viability probe is plain .mjs (not bundled). It must
 // sit next to the bundled entry points so the embedder can resolve it relative to
 // import.meta.url, and so it resolves @huggingface/transformers from the installed
@@ -216,15 +242,21 @@ const ALL_ORDER = ['worker', 'cli', 'skill'];
 async function main() {
   const arg = process.argv[2];
   const targets = !arg || arg === 'all' ? ALL_ORDER : [arg];
+  const needsTypebox = targets.includes('worker') || targets.includes('cli');
+  const tempDepsDir = needsTypebox ? ensureBuildOnlyDeps() : null;
 
-  for (const name of targets) {
-    const build = TARGETS[name];
-    if (!build) {
-      console.error(`[build] Unknown target: ${name}`);
-      console.error(`[build] Valid targets: ${Object.keys(TARGETS).join(', ')}, all`);
-      process.exit(1);
+  try {
+    for (const name of targets) {
+      const build = TARGETS[name];
+      if (!build) {
+        console.error(`[build] Unknown target: ${name}`);
+        console.error(`[build] Valid targets: ${Object.keys(TARGETS).join(', ')}, all`);
+        process.exit(1);
+      }
+      await build();
     }
-    await build();
+  } finally {
+    if (tempDepsDir) fs.rmSync(tempDepsDir, { recursive: true, force: true });
   }
 }
 
