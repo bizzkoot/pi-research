@@ -114,13 +114,14 @@ export class ProcessLifecycleService implements IProcessLifecycle {
     if (process.platform === 'win32') {
       try {
         const output = await new Promise<string>((resolve, reject) => {
-          const child = execFile(
+          // Not unref'd: this child IS the awaited operation (bounded by `timeout`). Under Bun an
+          // unref'd child lets the loop drain mid-await, silently ending the host process.
+          execFile(
             'powershell', 
             ['-NoProfile', '-Command', `[Math]::Floor(([DateTimeOffset](Get-Process -Id ${pid} -ErrorAction Stop).StartTime).ToUnixTimeSeconds())`],
             { encoding: 'utf8', timeout: 5000 },
             (err, stdout) => err ? reject(err) : resolve(stdout),
           );
-          child.unref?.();
         });
         if (!output || !output.trim()) return memoize(null);
         const startTime = parseInt(output.trim(), 10);
@@ -153,12 +154,12 @@ export class ProcessLifecycleService implements IProcessLifecycle {
     const run = async (fmt: string): Promise<string | null> => {
       try {
         return await new Promise<string>((resolve, reject) => {
-          const child = execFile(
+          // Not unref'd: awaited operation, bounded by `timeout` (see the win32 branch above).
+          execFile(
             'ps', ['-o', fmt, '-p', String(pid)],
             { encoding: 'utf8', timeout: 3000 },
             (err, stdout) => err ? reject(err) : resolve(stdout),
           );
-          child.unref?.();
         });
       } catch {
         return null;
