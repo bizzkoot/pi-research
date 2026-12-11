@@ -139,6 +139,7 @@
     "pdf-oxide-wasm": "^0.3.77",
     "playwright-core": "1.62.1",
     "poolifier": "^6.1.1",
+    "typebox": ">=1.3.27 <2",
     "undici": "^8.14.0",
     "youtubei.js": "^18.3.0"
   },
