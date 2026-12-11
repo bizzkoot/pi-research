@@ -156,7 +156,6 @@
     "@lancedb/lancedb-linux-x64-musl": "0.42.1",
     "@lancedb/lancedb-win32-arm64-msvc": "0.42.1",
     "@lancedb/lancedb-win32-x64-msvc": "0.42.1",
-    "typebox": "1.3.27",
     "webgpu": "^0.6.0"
   },
   "peerDependencies": {

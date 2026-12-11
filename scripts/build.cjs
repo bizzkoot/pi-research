@@ -38,6 +38,25 @@ const COMMON = {
 const p = (...segs) => path.join(ROOT, ...segs);
 const { installedRuntimeNames } = require('./bare-imports.cjs');
 
+// Git installs run `npm install --omit=dev`, so the dev-only `typebox` (bundled into
+// the outputs, never a runtime dep) is absent. Fetch it into a temp dir for this build only.
+function ensureBuildOnlyDeps() {
+  try {
+    require.resolve('typebox/package.json', { paths: [ROOT] });
+    return;
+  } catch {}
+  const os = require('os');
+  const { spawnSync } = require('child_process');
+  const version = require(p('package.json')).devDependencies.typebox;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pi-research-build-'));
+  const npm = process.env.npm_execpath;
+  const args = ['install', '--prefix', dir, '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', `typebox@${version}`];
+  const r = npm ? spawnSync(process.execPath, [npm, ...args], { stdio: 'inherit' })
+    : spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', args, { stdio: 'inherit', shell: process.platform === 'win32' });
+  if (r.status !== 0) throw new Error(`[build] could not fetch build-only typebox@${version}`);
+  COMMON.nodePaths = [path.join(dir, 'node_modules')];
+}
+
 // The out-of-process WebGPU viability probe is plain .mjs (not bundled). It must
 // sit next to the bundled entry points so the embedder can resolve it relative to
 // import.meta.url, and so it resolves @huggingface/transformers from the installed
@@ -216,6 +235,7 @@ const ALL_ORDER = ['worker', 'cli', 'skill'];
 async function main() {
   const arg = process.argv[2];
   const targets = !arg || arg === 'all' ? ALL_ORDER : [arg];
+  ensureBuildOnlyDeps();
 
   for (const name of targets) {
     const build = TARGETS[name];
